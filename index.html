@@ -47,6 +47,15 @@ table{width:100%;border-collapse:collapse;background:var(--paper)}th,td{border:1
 footer{border-top:var(--line);padding:1.4rem 1rem;text-align:center}
 @media(max-width:640px){nav{margin-left:0}.hero{box-shadow:5px 5px 0 var(--ink)}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+
+.study{position:fixed;inset:0;z-index:60;background:#fff8ec;overflow-y:auto;padding:1rem;animation:studyIn .35s cubic-bezier(.2,1.4,.4,1)}
+@keyframes studyIn{from{opacity:0;transform:translateY(40px) scale(.98)}to{opacity:1;transform:none}}
+.study-inner{max-width:880px;margin:0 auto;padding:1rem 0 5rem;font-size:1.12rem;line-height:1.65}
+.study-inner h2{font-size:clamp(2rem,6vw,3.2rem);line-height:1.05;margin:.4rem 0}
+.study-inner pre{font-size:1rem}
+.study-top{position:sticky;top:0;display:flex;gap:.5rem;align-items:center;background:#fff8ec;padding:.6rem 0;z-index:2;flex-wrap:wrap}
+.study-nav{display:flex;justify-content:space-between;gap:.6rem;margin-top:2rem;flex-wrap:wrap}
+@media(prefers-reduced-motion:reduce){.study{animation:none}}
 </style>
 </head>
 <body>
@@ -129,16 +138,37 @@ function notions(){const list=DATA.notions.map((n,i)=>({n,i})).filter(({n,i})=>n
  <div class="grid g2">${list.map(({n,i})=>`<article class="card">
  <div class="row"><span class="tag ${n.d.split(' ')[0]}">${esc(n.d)}</span><span class="tag">${esc(n.p)}</span><span class="sp"></span><span class="mut small">#${i+1}</span></div>
  <h3>${esc(n.t)}</h3><p>${esc(n.simple)}</p>
- <div class="row">${statusSelect('notion',i,nStat(i))}<button class="btn ghost" data-open-notion="${i}">${openNotion===i?'Fermer':'Ouvrir la leçon'}</button></div>
+ <div class="row">${statusSelect('notion',i,nStat(i))}<button class="btn ghost" data-open-notion="${i}">📖 Étudier en grand</button></div>
  ${S.notions[i]?.next?`<p class="small">Prochaine révision : <b>${S.notions[i].next}</b></p>`:''}
- ${openNotion===i?`<hr><p><b>Prérequis :</b> ${esc(n.pre)}</p><p><b>Technique :</b> ${esc(n.tech)}</p>
+ ${openNotion===i?'<p class="mut small">📖 Leçon ouverte en plein écran.</p>':''}
+ </article>`).join('')||'<p>Aucune notion ne correspond.</p>'}</div>${studyOverlay()}`;}
+function lessonBody(n,i){return `<p><b>Prérequis :</b> ${esc(n.pre)}</p><p><b>Technique :</b> ${esc(n.tech)}</p>
  <pre><code>${esc(n.code)}</code></pre><p><b>Erreur fréquente :</b> ${esc(n.err)}</p>
  <p><b>Mini-exercice :</b> ${esc(n.exo)}</p>
  <details><summary>Correction — après avoir essayé</summary><p>${esc(n.corr)}</p></details>
  <p><b>Maîtrisée quand :</b> tu l’expliques en 60 secondes sans notes, exercice réussi sans copier, réutilisée dans un projet, rappel actif réussi à J+7.</p>
  <p class="small">Compétence : ${esc(n.comp)} · Ressource : <a href="${esc(n.url)}" target="_blank" rel="noopener">${esc(n.label)}</a></p>
- <div class="row"><button class="btn ghost" data-review="${i}:ok">Révision réussie</button><button class="btn ghost" data-review="${i}:ko">Révision ratée</button></div>`:''}
- </article>`).join('')||'<p>Aucune notion ne correspond.</p>'}</div>`;}
+ <div class="row"><button class="btn ghost" data-review="${i}:ok">Révision réussie</button><button class="btn ghost" data-review="${i}:ko">Révision ratée</button></div>`;}
+
+function studyOverlay(){
+ if(openNotion===null||openNotion===undefined)return '';
+ const i=openNotion,n=DATA.notions[i];if(!n)return '';
+ const same=DATA.notions.map((x,j)=>({x,j})).filter(o=>o.x.parcours===n.parcours);
+ const pos=same.findIndex(o=>o.j===i);
+ const prev=pos>0?same[pos-1].j:null,next=pos<same.length-1?same[pos+1].j:null;
+ return `<div class="study" role="dialog" aria-modal="true" aria-label="Étude : ${esc(n.t)}"><div class="study-inner">
+ <div class="study-top"><button class="btn alt" data-close-study>← Retour aux notions</button>
+ <span class="tag ${n.d.split(' ')[0]}">${esc(n.d)}</span><span class="mut small">${n.parcours==='Dev'?'Développement web':n.parcours} · notion ${pos+1}/${same.length}</span><span class="sp"></span>
+ ${statusSelect('notion',i,nStat(i))}</div>
+ <h2>${esc(n.t)}</h2>
+ <p class="mut">${esc(n.p)} · ${esc(n.comp)}</p>
+ <p style="font-size:1.25rem"><b>${esc(n.simple)}</b></p>
+ ${lessonBody(n,i)}
+ <div class="study-nav">
+ ${prev!==null?`<button class="btn ghost" data-study-go="${prev}">← ${esc(DATA.notions[prev].t)}</button>`:'<span></span>'}
+ ${next!==null?`<button class="btn" data-study-go="${next}">${esc(DATA.notions[next].t)} →</button>`:'<span class="mut">Dernière notion du parcours 🎉</span>'}
+ </div></div></div>`;
+}
 function projets(){return `<h2 class="sec">Projets à coder</h2><p class="mut">Chaque parcours a ses projets. Le Dev d’abord ; SEO et Réseaux s’appliquent ensuite à un site déjà codé.</p>
  ${['Dev','SEO','Réseaux'].map(par=>`<h3 class="week">${par==='Dev'?'💻 Développement web':par==='SEO'?'🔍 SEO':'🌐 Réseaux'}</h3><div class="grid g2">${DATA.projects.map((p,i)=>({p,i})).filter(x=>x.p.parcours===par).map(({p,i})=>`<article class="card">
  <div class="row"><span class="tag">Semaine ${p.sem}</span><span class="tag">${esc(p.niv)}</span><span class="tag">≈ ${p.dur} h</span></div>
@@ -200,7 +230,14 @@ function render(){nav();const el=$('#app');
  const q=$('#q');if(q)q.oninput=()=>{query=q.value;const pos=q.selectionStart;render();const nq=$('#q');nq.focus();nq.setSelectionRange(pos,pos)};
  const fd=$('#fd');if(fd)fd.onchange=()=>{filterD=fd.value;render()};
  const fs=$('#fs');if(fs)fs.onchange=()=>{filterS=fs.value;render()};
- document.querySelectorAll('[data-open-notion]').forEach(b=>b.onclick=()=>{openNotion=openNotion==b.dataset.openNotion?null:+b.dataset.openNotion;render()});
+ document.querySelectorAll('[data-open-notion]').forEach(b=>b.onclick=()=>{openNotion=+b.dataset.openNotion;
+   if(nStat(openNotion)==='À faire'){S.notions[openNotion]={...(S.notions[openNotion]||{}),statut:'En cours'};save()}
+   render();const st=document.querySelector('.study');if(st)st.scrollTop=0});
+ document.querySelectorAll('[data-close-study]').forEach(b=>b.onclick=()=>{openNotion=null;render()});
+ document.querySelectorAll('[data-study-go]').forEach(b=>b.onclick=()=>{openNotion=+b.dataset.studyGo;
+   if(nStat(openNotion)==='À faire'){S.notions[openNotion]={...(S.notions[openNotion]||{}),statut:'En cours'};save()}
+   render();const st=document.querySelector('.study');if(st)st.scrollTop=0});
+ document.body.style.overflow=openNotion!==null&&view==='notions'?'hidden':'';
  document.querySelectorAll('[data-open-proj]').forEach(b=>b.onclick=()=>{openProj=openProj==b.dataset.openProj?null:+b.dataset.openProj;render()});
  document.querySelectorAll('[data-review]').forEach(b=>b.onclick=()=>{const[i,r]=b.dataset.review.split(':');S.notions[i]??={};
   const steps=[1,3,7,14];const cur=S.notions[i].step||0;
@@ -220,6 +257,7 @@ function render(){nav();const el=$('#app');
 }
 $('#exportBtn').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(S,null,2)],{type:'application/json'}));a.download='progression-mmi-enzo.json';a.click()};
 $('#resetBtn').onclick=()=>{if(confirm('Tout réinitialiser ? Progression, réponses du diagnostic et erreurs seront effacées de ce navigateur.')){localStorage.removeItem('mmi-enzo');location.reload()}};
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&openNotion!==null){openNotion=null;render()}});
 render();
 </script>
 <style>
