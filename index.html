@@ -68,7 +68,7 @@ const nStat=i=>S.notions[i]?.statut||'À faire';
 const today=()=>new Date().toISOString().slice(0,10);
 const addDays=(d,n)=>{const x=new Date(d+'T12:00');x.setDate(x.getDate()+n);return x.toISOString().slice(0,10)};
 let view='accueil',parcours='Dev',filterD='Tous',filterS='Tous',query='',flashI=0,flashShow=false,openNotion=null,openProj=null;
-const VIEWS=[['accueil','Accueil'],['diagnostic','Diagnostic'],['notions','Notions'],['projets','Projets'],['flashcards','Flashcards'],['planning','Planning'],['roadmap','Roadmap']];
+const VIEWS=[['accueil','Accueil'],['diagnostic','Diagnostic'],['notions','Parcours'],['projets','Projets'],['flashcards','Flashcards'],['planning','Planning'],['roadmap','Roadmap']];
 function nav(){$('#nav').innerHTML=VIEWS.map(([v,l])=>`<button data-v="${v}" ${view===v?'aria-current="page"':''}>${l}</button>`).join('');
 document.querySelectorAll('#nav button').forEach(b=>b.onclick=()=>{view=b.dataset.v;render();window.scrollTo(0,0)});}
 function progress(){const done=DATA.notions.filter((_,i)=>nStat(i)==='Maîtrisé').length;return{done,pct:Math.round(done/DATA.notions.length*100)}}
