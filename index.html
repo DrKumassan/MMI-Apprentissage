@@ -85,7 +85,12 @@ function accueil(){const p=progress(),ns=nextSession(),due=dueFlash().length;
  <h1>Réactive HTML/CSS.<br>Prends de l’avance en <em>JavaScript</em>.</h1>
  <p>3 parcours séparés : <b>Développement web</b> en priorité absolue (environ 80 % du temps), <b>SEO</b> en secondaire, <b>Réseaux</b> en bases utiles au web. Rien d’autre.</p>
  <div class="row"><button class="btn alt" data-go="diagnostic">Commencer le diagnostic</button><button class="btn" data-go="planning">Voir la session du jour</button></div></section>
- <h2 class="sec">Tableau de bord</h2><div class="grid g3">
+ <section class="quest"><p class="kicker">🧪 Ton diagnostic du 28 décembre</p>
+<h3 style="margin:.2rem 0">Verdict honnête : HTML flou, CSS presque à zéro. On repart des fondations, dans l’ordre, sans sauter d’étape.</h3>
+<p>Ce que tu as déjà : l’idée du titre unique, du alt, des listes, et le sélecteur descendant. Tout le reste se réapprend proprement, notion par notion, en codant. JavaScript attendra que Flexbox, Grid et le responsive soient validés.</p>
+<p><b>Ton ordre personnalisé :</b> 1. Squelette HTML → 2. Sémantique → 3. Liens/images/listes/tableaux → 4. Formulaires → 5. Accessibilité → 6. Sélecteurs et cascade → 7. Modèle de boîte et unités → 8. Flexbox → 9. Grid → 10. Positionnement → 11. Responsive → 12. Variables, pseudo-classes, animations.</p>
+<p><button class="btn alt" data-parcours-go="Dev">Commencer la notion 1 : structure HTML</button></p></section>
+<h2 class="sec">Tableau de bord</h2><div class="grid g3">
  <div class="card"><div class="stat">${p.pct} %</div><p>Progression globale<br><span class="mut">${p.done} / ${DATA.notions.length} notions maîtrisées</span></p><div class="bar"><i style="width:${p.pct}%"></i></div>
  <p class="small">${counts.map(([s,c])=>`${s} : <b>${c}</b>`).join(' · ')}</p></div>
  ${['Dev','SEO','Réseaux'].map(par=>{const list=DATA.notions.map((n,i)=>({n,i})).filter(x=>x.n.parcours===par);const done=list.filter(x=>nStat(x.i)==='Maîtrisé').length;const pct=list.length?Math.round(done/list.length*100):0;
@@ -163,7 +168,7 @@ function flashcards(){const due=dueFlash();const cur=due[flashI%due.length];
 function planning(){const weeks=[1,2,3,4];
  return `<h2 class="sec">Planning — 4 semaines</h2>
  <div class="row"><span><b>Rythme :</b></span><button class="btn ${S.mode==='1h'?'':'ghost'}" data-mode="1h">1 h / jour</button><button class="btn ${S.mode==='3h'?'':'ghost'}" data-mode="3h">3 h / jour</button>
- <span class="mut small">L’ordre compte plus que les dates : décale tout selon ta rentrée réelle.</span></div>
+ <span class="mut small">Après ton diagnostic : une session peut prendre 2 jours, c’est normal. Ne passe pas à JavaScript avant d’avoir validé Flexbox, Grid et le responsive en projet.</span></div>
  ${weeks.map(w=>`<h3 class="week">Semaine ${w}</h3><div class="grid g2">
  ${DATA.sessions.filter(s=>s.jour>0&&Math.ceil(s.jour/7)===w).map(s=>sessionCard(s)).join('')}</div>`).join('')}
  <h3 class="week">Jour 0</h3><div class="grid g2">${sessionCard(DATA.sessions[0])}</div>`;}
